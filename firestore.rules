@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // --- Collections ---
+
+    // Instruments & Beat Packs (Global Library)
+    // In a production app, writes would be admin-only. 
+    // For this applet, we allow creation to support the 'seeding' functionality.
+    match /instruments/{instrumentId} {
+      allow read: if true;
+      allow create, update: if isSignedIn(); 
+    }
+
+    match /beatpacks/{packId} {
+      allow read: if true;
+      allow create, update: if isSignedIn();
+    }
+
+    // User Projects
+    // Using the 'Master Gate' pattern for relational security
+    match /projects/{projectId} {
+      function isValidProject(data) {
+        return data.userId == request.auth.uid 
+          && data.title is string && data.title.size() <= 100
+          && data.tracks is list;
+      }
+
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() 
+        && isValidId(projectId)
+        && isValidProject(incoming());
+        
+      allow update: if isOwner(resource.data.userId)
+        && isValidProject(incoming())
+        && incoming().userId == resource.data.userId; // Prevent ownership transfer
+        
+      allow delete: if isOwner(resource.data.userId);
+    }
+  }
+}

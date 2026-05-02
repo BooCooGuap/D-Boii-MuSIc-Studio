@@ -1,0 +1,8 @@
+{
+  "name": "D Boii Development - Music Studio",
+  "description": "A high-fidelity AI music production studio. Generate unique tracks with Lyria, record your own vocals, and master your music with professional-grade tools. Switch between full DAW-style editing and rhythm gameplay.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": []
+}

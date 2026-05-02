@@ -1,0 +1,71 @@
+{
+  "entities": {
+    "Instrument": {
+      "title": "Instrument",
+      "description": "A virtual instrument or sample pack.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["Lead", "Pad", "Bass", "Drums", "Keys"] },
+        "type": { "type": "string", "enum": ["synth", "sampler"] },
+        "sampleUrls": { "type": "object", "description": "Mapping of MIDI note to audio URL for samplers" },
+        "synthParams": { "type": "object", "description": "Configuration for Tone.js oscillators/filters" },
+        "thumbnail": { "type": "string" }
+      },
+      "required": ["id", "name", "category", "type"]
+    },
+    "BeatPack": {
+      "title": "Beat Pack",
+      "description": "A collection of loops or MIDI sequences.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "genre": { "type": "string" },
+        "patterns": { "type": "array", "items": { "type": "object" } }
+      },
+      "required": ["id", "name"]
+    },
+    "UserProject": {
+      "title": "User Project",
+      "description": "A saved music production project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "bpm": { "type": "number" },
+        "tracks": { 
+          "type": "array", 
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "instrumentId": { "type": "string" },
+              "notes": { "type": "array" },
+              "volume": { "type": "number" }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "tracks"]
+    }
+  },
+  "firestore": {
+    "/instruments/{instrumentId}": {
+      "schema": "Instrument",
+      "description": "Global catalog of instruments."
+    },
+    "/beatpacks/{packId}": {
+      "schema": "BeatPack",
+      "description": "Global catalog of beat packs."
+    },
+    "/projects/{projectId}": {
+      "schema": "UserProject",
+      "description": "User-specific music projects."
+    }
+  }
+}
